@@ -3963,7 +3963,8 @@ table.coupon-table.table-dark-mode tbody tr:hover td {
   font-weight: 700;
 }
 
-.feature-lift-card p a {
+.feature-lift-card p a,
+.weekly-log-guide-links a {
   color: var(--color-primary);
   font-weight: 700;
   text-decoration: underline;
@@ -5776,6 +5777,10 @@ th.sortable {
   }
   .feature-lift-card p strong {
     color: #FFFFFF;
+  }
+
+  .weekly-log-guide-links a {
+    color: #F87171;
   }
   .feature-card-green h3 { color: #4ADE80; }
   .feature-card-red h3 { color: #F87171; }

@@ -305,11 +305,11 @@ function renderHome() {
         </p>
       </div>
 
-      <div class="feature-lift-card" style="max-width: 860px; margin: 0 auto; background: var(--color-white); border: 1px solid var(--color-borders); border-radius: var(--radius-lg); padding: 2rem;">
+      <div class="feature-lift-card" style="max-width: 860px; margin: 0 auto; background: var(--color-card-bg); border: 1px solid var(--color-borders); border-radius: var(--radius-lg); padding: 2rem;">
         <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; border-bottom: 1px solid var(--color-borders); padding-bottom: 1rem; margin-bottom: 1.5rem;">
           <div style="display: flex; align-items: center; gap: 0.5rem;">
             <span class="pulse-dot-green"></span>
-            <strong style="color: var(--color-text);">Checkout Test Log: Week of ${verifiedDate}</strong>
+            <strong style="color: var(--color-heading);">Checkout Test Log: Week of ${verifiedDate}</strong>
           </div>
           <span style="font-size: 0.85rem; color: var(--color-muted-text); background: var(--color-soft-bg); padding: 0.25rem 0.75rem; border-radius: 999px;">Source: Direct POS &amp; Mobile App Testing</span>
         </div>
@@ -351,11 +351,11 @@ function renderHome() {
         <!-- Internal Links to Guide Pages -->
         <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px dashed var(--color-borders); display: flex; flex-direction: column; gap: 0.75rem;">
           <span style="font-size: 0.9rem; font-weight: 700; color: var(--color-heading, #1F242E);">Explore Our Independent Guides &amp; Decision Tools:</span>
-          <div style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem;">
-            <a href="/panda-express-savings-calculator/" style="color: var(--color-primary, #C8102E); font-weight: 600; text-decoration: underline;">Panda Express Savings Calculator &rarr;</a>
-            <a href="/panda-express-menu/" style="color: var(--color-primary, #C8102E); font-weight: 600; text-decoration: underline;">Menu &amp; Bowl Price Directory &rarr;</a>
-            <a href="/panda-express-nutrition/" style="color: var(--color-primary, #C8102E); font-weight: 600; text-decoration: underline;">Meal Nutrition &amp; Macro Calculator &rarr;</a>
-            <a href="/panda-express-orange-chicken/" style="color: var(--color-primary, #C8102E); font-weight: 600; text-decoration: underline;">Orange Chicken Nutrition &amp; Pricing &rarr;</a>
+          <div class="weekly-log-guide-links" style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem;">
+            <a href="/panda-express-savings-calculator/" style="font-weight: 600; text-decoration: underline;">Panda Express Savings Calculator &rarr;</a>
+            <a href="/panda-express-menu/" style="font-weight: 600; text-decoration: underline;">Menu &amp; Bowl Price Directory &rarr;</a>
+            <a href="/panda-express-nutrition/" style="font-weight: 600; text-decoration: underline;">Meal Nutrition &amp; Macro Calculator &rarr;</a>
+            <a href="/panda-express-orange-chicken/" style="font-weight: 600; text-decoration: underline;">Orange Chicken Nutrition &amp; Pricing &rarr;</a>
           </div>
         </div>
       </div>
