@@ -134,7 +134,7 @@ function renderMenu() {
             <span class="hero-stat-desc">${stat3Label}</span>
           </div>
           <div class="hero-stat-box">
-            <span class="hero-stat-val" style="color: #F5B301;">${pricingData.checkedDate || '2026-11-01'}</span>
+            <span class="hero-stat-val" style="color: #F5B301;">${pricingData.checkedDate || '2026-12-01'}</span>
             <span class="hero-stat-desc">Prices Checked &bull; Vary by Location</span>
           </div>
         </div>
