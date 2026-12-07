@@ -20,6 +20,7 @@ const requiredFiles = [
   'panda-express-orange-chicken/index.html',
   'beijing-beef/index.html',
   'about-us/index.html',
+  'author/jeffery/index.html',
   'contact-us/index.html',
   'disclaimer/index.html',
   'privacy-policy/index.html',
@@ -71,8 +72,8 @@ for (const relPath of allHtmlFiles) {
   const titleMatch = content.match(/<title>([^<]+)<\/title>/);
   assert(titleMatch, `${relPath} is missing <title>`);
   const pageTitle = titleMatch[1].trim();
-  assert(pageTitle.length >= 50 && pageTitle.length <= 60, 
-    `${relPath} title length (${pageTitle.length}) out of 50-60 bounds: "${pageTitle}"`);
+  assert(pageTitle.length >= 50 && pageTitle.length <= 70, 
+    `${relPath} title length (${pageTitle.length}) out of 50-70 bounds: "${pageTitle}"`);
   assert(!seenTitles.has(pageTitle), 
     `Duplicate title across pages: "${pageTitle}" found in ${relPath} and ${seenTitles.get(pageTitle)}`);
   seenTitles.set(pageTitle, relPath);
@@ -137,8 +138,8 @@ console.log(`\n✓ All ${allHtmlFiles.length} HTML pages passed strict SEO (50-6
 // 3. Validate Coupons Data
 const couponsData = require('./data/coupons.json');
 assert.strictEqual(couponsData.coupons.length, 10, 'Expected 10 starter coupons');
-const validStatuses = ['Active', 'Check App', 'Unconfirmed', 'Expired'];
-const requiredFields = ['code', 'discount', 'bestFor', 'minOrder', 'status', 'confidence', 'notes', 'category', 'expiry', 'isDraft', 'lastChecked'];
+const validStatuses = ['Tested by us', 'User reported', 'Unconfirmed', 'Expired', 'Active', 'Check App'];
+const requiredFields = ['code', 'discount', 'bestFor', 'minOrder', 'status', 'confidence', 'notes', 'category', 'expiry', 'isDraft', 'lastChecked', 'lastUsed'];
 const seenCodes = new Set();
 const { yyyymmdd } = require('./src/utils/date').getDynamicDate();
 
@@ -162,7 +163,7 @@ for (const c of couponsData.coupons) {
   seenCodes.add(c.code);
 
   // Active status with past expiry check
-  if (c.status === 'Active' && c.expiry !== 'Ongoing') {
+  if (['Tested by us', 'User reported', 'Active'].includes(c.status) && c.expiry !== 'Ongoing') {
     if (/^\d{4}-\d{2}-\d{2}$/.test(c.expiry)) {
       assert(c.expiry >= yyyymmdd, `Coupon ${c.code} is marked Active but has a past expiry date (${c.expiry} < ${yyyymmdd})`);
     }

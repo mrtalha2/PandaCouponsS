@@ -25,6 +25,7 @@ const renderNutrition = require('./src/pages/nutrition');
 const renderSavingsCalculator = require('./src/pages/savings-calculator');
 const renderDish = require('./src/pages/dish');
 const renderAbout = require('./src/pages/about');
+const renderAuthor = require('./src/pages/author');
 const renderContact = require('./src/pages/contact');
 const renderDisclaimer = require('./src/pages/disclaimer');
 const renderPrivacy = require('./src/pages/privacy');
@@ -61,10 +62,11 @@ async function writePage(routePath, pageData, assetHash, criticalCss = '') {
     pageData.preloadHero = true;
   }
 
-  // Pre-render layout to compute content hash
+  // Pre-render layout to compute content hash (using deterministic dateModified placeholder)
+  pageData.dateModified = '__HASH_PLACEHOLDER__';
   let rawHtml = renderLayout(pageData);
   const contentForHash = rawHtml
-    .replace(/{{MONTH_YEAR}}|{{MONTH}}|{{YEAR}}/g, '')
+    .replace(/{{MONTH_YEAR}}|{{MONTH}}|{{YEAR}}|__HASH_PLACEHOLDER__/g, '')
     .replace(new RegExp(assetHash || 'ASSET_HASH', 'g'), '');
   const contentHash = crypto.createHash('sha256').update(contentForHash).digest('hex');
 
@@ -287,6 +289,9 @@ async function build() {
   // Build Informational & Legal Pages
   await writePage('/about-us/', renderAbout(), assetHash, criticalCss);
   routes.push('/about-us/');
+
+  await writePage('/author/jeffery/', renderAuthor(), assetHash, criticalCss);
+  routes.push('/author/jeffery/');
 
   await writePage('/contact-us/', renderContact(), assetHash, criticalCss);
   routes.push('/contact-us/');

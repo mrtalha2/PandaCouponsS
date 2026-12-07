@@ -90,6 +90,7 @@ function isRateLimited(req) {
 // 301 Permanent Redirect Routes
 const STATIC_301_REDIRECTS = {
   '/about-us': '/about-us/',
+  '/author/jeffery': '/author/jeffery/',
   '/contact-us': '/contact-us/',
   '/disclaimer': '/disclaimer/',
   '/privacy-policy': '/privacy-policy/',
@@ -108,6 +109,8 @@ const STATIC_301_REDIRECTS = {
   '/index.php': '/',
   '/about-us/index.html': '/about-us/',
   '/about-us/index.php': '/about-us/',
+  '/author/jeffery/index.html': '/author/jeffery/',
+  '/author/jeffery/index.php': '/author/jeffery/',
   '/contact-us/index.html': '/contact-us/',
   '/contact-us/index.php': '/contact-us/',
   '/disclaimer/index.html': '/disclaimer/',

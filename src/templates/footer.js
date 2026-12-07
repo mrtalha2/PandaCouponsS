@@ -65,6 +65,7 @@ function renderFooter() {
           <div class="footer-col-title" style="color: #FFFFFF; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem;">Information</div>
           <ul class="footer-links-list">
             <li><a href="/about-us/">About Us</a></li>
+            <li><a href="/author/jeffery/">Author: Jeffery</a></li>
             <li><a href="/contact-us/">Contact Us</a></li>
             <li><a href="/disclaimer/">Disclaimer & Trademarks</a></li>
             <li><a href="/privacy-policy/">Privacy Policy</a></li>

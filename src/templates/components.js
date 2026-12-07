@@ -17,22 +17,24 @@ function renderAuthorComponent() {
   }
 
   return `
-    <div class="author-attribution-container" style="background: rgba(255,255,255,0.04); border: 1px solid var(--color-borders); border-radius: 12px; padding: 1.25rem; margin: 2rem 0;">
+    <div class="author-attribution-container" style="background: var(--color-card-bg); border: 1px solid var(--color-borders); border-radius: 12px; padding: 1.25rem; margin: 2rem auto; max-width: var(--container-max-width);">
       <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
         ${activeAuthor ? `
           <div style="flex: 1; min-width: 240px;">
-            <div style="font-size: 0.78rem; text-transform: uppercase; color: #94A3B8; font-weight: 700;">Written by</div>
-            <div style="font-size: 1.05rem; font-weight: 800; color: #FFFFFF;">${activeAuthor.name}</div>
-            ${activeAuthor.role ? `<div style="font-size: 0.85rem; color: #CBD5E1;">${activeAuthor.role}</div>` : ''}
-            ${activeAuthor.bio ? `<p style="font-size: 0.85rem; color: #94A3B8; margin-top: 0.35rem; margin-bottom: 0;">${activeAuthor.bio}</p>` : ''}
+            <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--color-muted-text); font-weight: 700;">Written by</div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: var(--color-heading);">
+              ${activeAuthor.url ? `<a href="${activeAuthor.url}" style="color: inherit; text-decoration: underline;">${activeAuthor.name}</a>` : activeAuthor.name}
+            </div>
+            ${activeAuthor.role ? `<div style="font-size: 0.85rem; color: var(--color-body-text);">${activeAuthor.role}${activeAuthor.publishedDate ? ` &bull; Published ${activeAuthor.publishedDate}` : ''}</div>` : ''}
+            ${activeAuthor.bio ? `<p style="font-size: 0.88rem; color: var(--color-muted-text); margin-top: 0.35rem; margin-bottom: 0;">${activeAuthor.bio}</p>` : ''}
           </div>
         ` : ''}
         ${activeReviewer ? `
           <div style="flex: 1; min-width: 240px; border-left: 1px solid var(--color-borders); padding-left: 1rem;">
-            <div style="font-size: 0.78rem; text-transform: uppercase; color: #94A3B8; font-weight: 700;">Reviewed by</div>
-            <div style="font-size: 1.05rem; font-weight: 800; color: #FFFFFF;">${activeReviewer.name}</div>
-            ${activeReviewer.credentials ? `<div style="font-size: 0.85rem; color: #CBD5E1;">${activeReviewer.credentials}</div>` : ''}
-            ${activeReviewer.bio ? `<p style="font-size: 0.85rem; color: #94A3B8; margin-top: 0.35rem; margin-bottom: 0;">${activeReviewer.bio}</p>` : ''}
+            <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--color-muted-text); font-weight: 700;">Reviewed by</div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: var(--color-heading);">${activeReviewer.name}</div>
+            ${activeReviewer.credentials ? `<div style="font-size: 0.85rem; color: var(--color-body-text);">${activeReviewer.credentials}</div>` : ''}
+            ${activeReviewer.bio ? `<p style="font-size: 0.88rem; color: var(--color-muted-text); margin-top: 0.35rem; margin-bottom: 0;">${activeReviewer.bio}</p>` : ''}
           </div>
         ` : ''}
       </div>

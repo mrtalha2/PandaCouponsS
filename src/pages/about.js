@@ -99,10 +99,10 @@ function renderAbout() {
       <div class="author-profile-card">
         <div class="author-avatar">🐼</div>
         <div>
-          <h3 style="margin-top: 0; margin-bottom: 0.25rem;">Editorial Team</h3>
+          <h3 style="margin-top: 0; margin-bottom: 0.25rem;"><a href="/author/jeffery/" style="color: inherit; text-decoration: underline;">Jeffery</a> &amp; Editorial Team</h3>
           <p style="font-size: 0.9rem; font-weight: 700; color: #C8102E; margin-bottom: 0.5rem;">Independent Food &amp; Dining Research Group</p>
           <p style="font-size: 0.95rem; margin-bottom: 0;">
-            Our independent research group catalogs verified restaurant savings, loyalty rewards economics, and authentic nutrition metrics from official guides to give diners a clean, transparent resource.
+            Led by deals writer <a href="/author/jeffery/" style="color: inherit; font-weight: 700; text-decoration: underline;">Jeffery</a>, our independent research group catalogs verified restaurant savings, loyalty rewards economics, and authentic nutrition metrics from official guides to give diners a clean, transparent resource.
           </p>
         </div>
       </div>

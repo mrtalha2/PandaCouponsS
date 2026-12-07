@@ -1,13 +1,15 @@
 {
   "authors": [
     {
-      "id": "",
-      "name": "",
-      "role": "",
-      "credentials": "",
-      "bio": "",
+      "id": "jeffery",
+      "name": "Jeffery",
+      "role": "Deals & Consumer Research Writer",
+      "credentials": "Restaurant Promo & Menu Pricing Analyst",
+      "bio": "Jeffery writes about restaurant deals and promo codes for Panda Express Coupons. He focuses on explaining offer terms in plain language, including minimum orders, location limits and why a code may fail.",
+      "url": "/author/jeffery/",
       "avatar": "",
-      "isActive": false
+      "publishedDate": "2026-09-01",
+      "isActive": true
     }
   ],
   "reviewers": [

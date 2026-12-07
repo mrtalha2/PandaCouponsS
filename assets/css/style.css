@@ -801,6 +801,12 @@ li { margin-bottom: 0.4rem; color: var(--color-body-text); }
 }
 .status-badge.status-active::before { background-color: var(--status-active-text); }
 
+.status-badge.status-user-reported {
+  color: #1D4ED8;
+  background-color: #DBEAFE;
+}
+.status-badge.status-user-reported::before { background-color: #1D4ED8; }
+
 .status-badge.status-check-app {
   color: var(--status-check-app-text);
   background-color: var(--status-check-app-bg);
@@ -5876,9 +5882,11 @@ th.sortable {
   font-size: 2.5rem;
   margin-bottom: 0.75rem;
 }
-.coupon-empty-state h3 {
+.coupon-empty-state h3,
+.coupon-empty-state .coupon-empty-title {
   color: #FFFFFF;
   font-size: 1.3rem;
+  font-weight: 700;
   margin-bottom: 0.5rem;
 }
 .coupon-empty-state p {

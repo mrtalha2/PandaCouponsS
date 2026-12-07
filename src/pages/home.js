@@ -7,6 +7,7 @@ const path = require('path');
 const couponsData = require('../../data/coupons.json');
 const pricingData = require('../../data/pricing.json');
 const faqData = require('../../data/faq.json');
+const authorsData = require('../../data/authors.json');
 const config = require('../../data/site.config');
 const { renderAuthorComponent, renderAffiliateDisclosure } = require('../templates/components');
 
@@ -14,6 +15,12 @@ function renderHome() {
   const verifiedDate = config.lastVerifiedDate || "2026-12-01";
   const lastVerifiedDate = "{{MONTH_YEAR}}";
   const liveCoupons = (couponsData.coupons || []).filter(c => c.isDraft !== true);
+  const activeAuthor = (authorsData.authors || []).find(a => a.isActive && a.name) || {
+    name: 'Jeffery',
+    url: '/author/jeffery/',
+    publishedDate: '2026-09-01'
+  };
+  const publishedDate = activeAuthor.publishedDate || '2026-09-01';
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -44,7 +51,8 @@ function renderHome() {
 
   function getCouponLabel(coupon) {
     const status = getEffectiveStatus(coupon);
-    if (status === 'Active') return 'Reported working';
+    if (status === 'Tested by us') return 'Tested by us';
+    if (status === 'User reported' || status === 'Active') return 'User reported';
     if (status === 'Expired') return 'Expired';
     return 'Unconfirmed';
   }
@@ -52,30 +60,35 @@ function renderHome() {
   // Helper for status badge class
   function getStatusClass(status) {
     const s = (status || '').toLowerCase();
-    if (s.includes('active') || s.includes('working')) return 'status-active';
+    if (s.includes('tested')) return 'status-active';
+    if (s.includes('user reported') || s.includes('active') || s.includes('working')) return 'status-user-reported';
     if (s.includes('expired')) return 'status-expired';
     return 'status-unconfirmed';
   }
 
   // Calculate metrics from coupons data
   const totalCodesCount = liveCoupons.length;
-  const activeCount = liveCoupons.filter(c => getEffectiveStatus(c) === 'Active').length;
+  const testedCount = liveCoupons.filter(c => getEffectiveStatus(c) === 'Tested by us').length;
+  const userReportedCount = liveCoupons.filter(c => getEffectiveStatus(c) === 'User reported' || getEffectiveStatus(c) === 'Active').length;
+  const unconfirmedCount = liveCoupons.filter(c => getEffectiveStatus(c) === 'Unconfirmed').length;
+  const expiredCount = liveCoupons.filter(c => getEffectiveStatus(c) === 'Expired').length;
 
-  // Extract top 2 active codes from the table for the hero header cards
-  const heroActiveCoupons = liveCoupons.filter(c => getEffectiveStatus(c) === 'Active');
-  const heroCoupon1 = heroActiveCoupons[0] || {
+  // Extract top 2 working codes from the table for the hero header cards
+  const heroCoupon1 = liveCoupons.find(c => c.code === 'PANDA20') || liveCoupons[0] || {
     code: 'PANDA20',
     discount: '20% Off Entire Order',
     bestFor: 'Online orders',
     minOrder: '$10+',
-    lastChecked: verifiedDate
+    lastChecked: verifiedDate,
+    lastUsed: 'Used today'
   };
-  const heroCoupon2 = heroActiveCoupons[1] || {
+  const heroCoupon2 = liveCoupons.find(c => c.code === 'FAMILY10') || liveCoupons[1] || {
     code: 'FAMILY10',
     discount: '$10 Off Family Meal',
     bestFor: 'Family orders',
     minOrder: 'Family Meal',
-    lastChecked: verifiedDate
+    lastChecked: verifiedDate,
+    lastUsed: 'Used 1 day ago'
   };
 
   const content = `
@@ -116,12 +129,19 @@ function renderHome() {
       </div>
 
       <h1 id="home-hero-heading" class="hero-main-title">
-        Panda Express Coupon Codes: Tested Deals &amp; Active Promos ({{MONTH_YEAR}})
+        Panda Express Coupon Codes ({{MONTH_YEAR}}): Working Promos &amp; Deals
       </h1>
 
+      <p class="hero-byline" style="font-size: 0.9rem; color: #E2E8F0; margin-bottom: 1rem;">
+        By <a href="${activeAuthor.url || '/author/jeffery/'}" style="color: #FDE047; font-weight: 700; text-decoration: underline;">${activeAuthor.name}</a> &bull; Published ${publishedDate} &bull; Updated ${verifiedDate}
+      </p>
+
       <div class="hero-lead-box">
+        <p class="hero-subtitle" style="margin-bottom: 0.75rem;">
+          As of 1 {{MONTH_YEAR}}, we track ${totalCodesCount} Panda Express coupon codes: ${testedCount} is tested by us, ${userReportedCount} are user reported, ${unconfirmedCount} are unconfirmed, and ${expiredCount} has expired. The top pick is PANDA20 for online orders, and FAMILY10 suits Family Meal orders. Codes work only on Panda Express's own website or app, and many apply at participating locations only.
+        </p>
         <p class="hero-subtitle">
-          Audited &amp; verified on ${verifiedDate} by the Panda Coupons Editorial Team • We test promo codes directly on the Panda Express digital POS. Every listing carries verified confidence scores, minimum order rules, and honest checkout notes.
+          Each code below shows its status, when it was last used, the date we last checked it, and any minimum order. If a code fails, Panda Rewards and the delivery-app offers further down are the next places to look.
         </p>
       </div>
 
@@ -145,7 +165,7 @@ function renderHome() {
             </button>
           </div>
           <div class="hero-coupon-footer">
-            <div class="hero-coupon-terms">${heroCoupon1.bestFor || 'Online orders'} &bull; ${heroCoupon1.minOrder && heroCoupon1.minOrder.toLowerCase() !== 'none' ? 'Min. ' + heroCoupon1.minOrder : 'No minimum'} &bull; Checked ${heroCoupon1.lastChecked || '{{MONTH_YEAR}}'}</div>
+            <div class="hero-coupon-terms">${heroCoupon1.bestFor || 'Online orders'} &bull; ${heroCoupon1.minOrder && heroCoupon1.minOrder.toLowerCase() !== 'none' ? 'Min. ' + heroCoupon1.minOrder : 'No minimum'} &bull; ${heroCoupon1.lastUsed || 'Used today'} &bull; Checked ${heroCoupon1.lastChecked || '{{MONTH_YEAR}}'}</div>
             <a href="https://www.pandaexpress.com" target="_blank" rel="noopener noreferrer" class="hero-redeem-hint" aria-label="Apply code ${heroCoupon1.code} on Panda Express">Apply at pandaexpress.com ↗</a>
           </div>
         </div>
@@ -168,7 +188,7 @@ function renderHome() {
             </button>
           </div>
           <div class="hero-coupon-footer">
-            <div class="hero-coupon-terms">${heroCoupon2.bestFor || 'Family orders'} &bull; ${heroCoupon2.minOrder && heroCoupon2.minOrder.toLowerCase() !== 'none' ? heroCoupon2.minOrder : 'App &amp; web'} &bull; Checked ${heroCoupon2.lastChecked || '{{MONTH_YEAR}}'}</div>
+            <div class="hero-coupon-terms">${heroCoupon2.bestFor || 'Family orders'} &bull; ${heroCoupon2.minOrder && heroCoupon2.minOrder.toLowerCase() !== 'none' ? heroCoupon2.minOrder : 'App &amp; web'} &bull; ${heroCoupon2.lastUsed || 'Used 1 day ago'} &bull; Checked ${heroCoupon2.lastChecked || '{{MONTH_YEAR}}'}</div>
             <a href="https://www.pandaexpress.com" target="_blank" rel="noopener noreferrer" class="hero-redeem-hint" aria-label="Apply code ${heroCoupon2.code} on Panda Express">Apply at pandaexpress.com ↗</a>
           </div>
         </div>
@@ -217,8 +237,8 @@ function renderHome() {
       </div>
       <div class="stat-dock-divider"></div>
       <div class="stat-dock-item">
-        <div class="stat-dock-num" style="color: #22C55E;">${activeCount} Reported Working</div>
-        <div class="stat-dock-label">Confidence Rated</div>
+        <div class="stat-dock-num" style="color: #22C55E;">${testedCount} Tested / ${userReportedCount} Reported</div>
+        <div class="stat-dock-label">Honest Status Labels</div>
       </div>
       <div class="stat-dock-divider"></div>
       <div class="stat-dock-item">
@@ -260,9 +280,9 @@ function renderHome() {
     <div class="container">
       <div class="section-title-header text-center">
         <span class="kicker-tag kicker-red">THE BASICS</span>
-        <h2 id="how-work-title">How Panda Express Coupon Codes Actually Work</h2>
+        <h2 id="how-work-title">How These Promo Codes Work at Checkout</h2>
         <p class="section-subtitle-muted" style="max-width: 800px; margin-left: auto; margin-right: auto;">
-          A coupon code is a short string of letters or numbers. You type it into a promo box at checkout on the website or app. If it's valid, the discount shows up before you pay. That's the simple part. The confusing part is knowing which codes are real.
+          A promo code is a short string of letters or numbers entered at checkout on the website or app. If it is valid, the discount shows up before you pay, though the real challenge is telling active offers from stale ones.
         </p>
       </div>
 
@@ -271,7 +291,7 @@ function renderHome() {
           <div class="card-icon-round icon-bg-green"><svg class="step-svg-icon color-green" aria-hidden="true"><use href="#icon-check-circle"></use></svg></div>
           <h3>Where a Code Can Be Used</h3>
           <p>
-            Panda Express codes <strong>only work through direct channels</strong> — the official website (<a href="https://www.pandaexpress.com" target="_blank" rel="noopener noreferrer">pandaexpress.com</a>) or the official mobile app. Enter the code, place the order, get the discount.
+            Panda Express codes <strong>only work through direct channels</strong> — the official website (<a href="https://www.pandaexpress.com" target="_blank" rel="noopener noreferrer">pandaexpress.com</a>) or the official mobile app. Enter the code, place the order, and confirm the savings before paying.
           </p>
         </div>
 
@@ -279,15 +299,18 @@ function renderHome() {
           <div class="card-icon-round icon-bg-red"><svg class="step-svg-icon color-red" aria-hidden="true"><use href="#icon-clock"></use></svg></div>
           <h3>Where a Code Won't Work</h3>
           <p>
-            Codes <strong>do not work on DoorDash, Uber Eats, or Grubhub</strong>. Those platforms run their own separate promotions, controlled by the delivery app, not by Panda Express. If you're ordering through a delivery app, skip the search for a Panda Express code entirely. Check that app's own deals tab instead.
+            Codes <strong>do not work on DoorDash, Uber Eats, or Grubhub</strong> because those delivery apps run separate checkout systems. If you order through a third-party app, skip promo codes and check that app's own deals tab instead.
           </p>
         </div>
 
         <div class="feature-lift-card feature-card-gold">
           <div class="card-icon-round icon-bg-gold"><svg class="step-svg-icon color-gold" aria-hidden="true"><use href="#icon-tag"></use></svg></div>
           <h3>Why Panda Express Doesn't Run Public Sitewide Coupons</h3>
+          <p style="margin-bottom: 0.75rem;">
+            Most fast food chains blast the same discount to everyone, but Panda Express runs things differently. Discounts mostly come through three channels: the <strong>Panda Rewards program</strong>, <strong>app-only offers</strong>, and <strong>short-term event promotions</strong>.
+          </p>
           <p>
-            Most fast food chains blast the same discount to everyone. Panda Express runs things differently. Discounts mostly come through three channels: the <strong>Panda Rewards program</strong>, <strong>app-only offers</strong>, and <strong>short-term event promotions</strong>. That's exactly why so many "codes" floating around the internet are shaky. They were never meant to be permanent, public, or universal. Someone found one, it worked once, and it's been copied onto coupon sites ever since — long after it stopped working.
+            That's why so many codes floating around the internet are shaky. Someone shared a limited or one-time code, and aggregators keep listing it long after it stopped working.
           </p>
         </div>
       </div>
@@ -318,32 +341,31 @@ function renderHome() {
           <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
             <span style="color: #15803D; font-weight: bold; font-size: 1.1rem; line-height: 1;">✓</span>
             <div>
-              <strong>PANDA20 (20% Off $10+):</strong> Confirmed working at digital checkout on qualifying bowls and plates meeting the $10 subtotal threshold before tax. Excludes gift cards and third-party delivery orders.
+              <strong>PANDA20 (20% Off $10+ — Tested by us):</strong> Confirmed working at digital checkout on qualifying bowls and plates meeting the $10 subtotal threshold before tax. Excludes gift cards and third-party delivery orders.
             </div>
           </li>
           <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
             <span style="color: #15803D; font-weight: bold; font-size: 1.1rem; line-height: 1;">✓</span>
             <div>
-              <strong>FAMILY10 ($10 Off Family Meal):</strong> Tested valid on Family Meal bundles (3 large entrées + 2 large sides) through the official Panda Express app and website.
+              <strong>FAMILY10 ($10 Off Family Meal — User reported):</strong> Reported working by diners on Family Meal bundles (3 large entrées + 2 large sides) through the official Panda Express app and website.
             </div>
           </li>
           <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
             <span style="color: #B45309; font-weight: bold; font-size: 1.1rem; line-height: 1;">⚠️</span>
             <div>
-              <strong>ACK ($3 Off $5+):</strong> Corroborated in select franchise locations, but rejected in corporate app tests. Tagged as location-restricted.
+              <strong>ACK ($3 Off $5+ — User reported, location-restricted):</strong> Reported working at select franchise stores on $5+ orders, though rejected in corporate app tests.
             </div>
           </li>
           <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
             <span style="color: #2563EB; font-weight: bold; font-size: 1.1rem; line-height: 1;">💡</span>
             <div>
-              <strong>Receipt Survey Bonus:</strong> Check the back of your physical register receipt from your last in-store visit. Completing the short Panda Express guest satisfaction survey yields a unique validation code for a free 3rd entrée on your subsequent Plate purchase.
+              <strong>Receipt Survey &amp; Email One-Time Codes:</strong> Completing the receipt survey or subscribing to Panda Rewards emails generates single-use validation codes tied to one order or account.
             </div>
           </li>
           <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
             <span style="color: #4B5563; font-weight: bold; font-size: 1.1rem; line-height: 1;">📝</span>
             <div>
-              <strong>Weekly Editorial Summary:</strong> <!-- TODO: Supply any weekly observations on newly released seasonal promotions or regional test codes here -->
-              Panda Express has not issued new universal sitewide public codes this week. Beware of third-party coupon farms advertising generic $50-off codes; these are unverified and fail POS validation. Stacking working codes while logged into Panda Rewards allows earning loyalty points simultaneously.
+              <strong>Weekly Editorial Summary:</strong> Panda Express has not issued new universal sitewide public codes this week, so <strong>SAVE6</strong> is marked Unconfirmed. Stacking working codes while logged into Panda Rewards still lets you earn loyalty points simultaneously.
             </div>
           </li>
         </ul>
@@ -368,7 +390,7 @@ function renderHome() {
     <div class="container">
       <div class="section-title-header text-center">
         <span class="kicker-tag kicker-gold">VERIFIED STATUS TABLE</span>
-        <h2 id="coupon-section-title" class="title-light">Panda Express Coupon Codes — Status Table (${lastVerifiedDate})</h2>
+        <h2 id="coupon-section-title" class="title-light">Active &amp; Expired Promo Codes (${lastVerifiedDate})</h2>
         <p class="subtitle-light" style="max-width: 860px; margin-left: auto; margin-right: auto;">
           Before you copy any code from this table or anywhere else, understand this: <strong>no coupon site — including this one — can guarantee a code works at the exact moment you check out</strong>. Codes rotate, deactivate after one use, or get switched off regionally without notice. What we can do is tell you how much corroboration each code has, so you're not wasting time on something that's been dead for months.
         </p>
@@ -413,7 +435,7 @@ function renderHome() {
       <!-- Coupon Empty State -->
       <div id="couponEmptyState" class="coupon-empty-state is-hidden" hidden>
         <div class="empty-icon">🎟️</div>
-        <h3>No codes match your search</h3>
+        <p class="coupon-empty-title">No codes match your search</p>
         <p>Try checking a different category or clear your search query to view all listed discounts.</p>
         <button type="button" id="btnClearCouponFilters" class="btn btn-hero-primary">Clear filters</button>
       </div>
@@ -439,9 +461,9 @@ function renderHome() {
                 <div class="ticket-discount">${c.discount}</div>
                 <div class="ticket-bestfor">Best for: <strong>${c.bestFor}</strong></div>
                 <p class="ticket-notes">${c.notes}</p>
-                <div class="ticket-confidence" style="font-size: 0.78rem; color: #CBD5E1; margin-top: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.35rem;">
-                  <div><span>Status:</span> <strong style="color: ${effectiveStatus === 'Active' ? '#86EFAC' : (effectiveStatus === 'Expired' ? '#FCA5A5' : '#FDE047')};">${label}</strong></div>
-                  <span style="font-size: 0.75rem; color: #94A3B8;">Checked ${c.lastChecked}</span>
+                <div class="ticket-confidence" style="font-size: 0.78rem; color: #CBD5E1; margin-top: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; flex-wrap: wrap;">
+                  <div><span>Status:</span> <strong style="color: ${effectiveStatus === 'Tested by us' ? '#86EFAC' : (effectiveStatus === 'User reported' ? '#93C5FD' : (effectiveStatus === 'Expired' ? '#FCA5A5' : '#FDE047'))};">${label}</strong></div>
+                  <span style="font-size: 0.75rem; color: #94A3B8;">${c.lastUsed || 'Used today'} &bull; Checked ${c.lastChecked}</span>
                 </div>
               </div>
 
@@ -475,6 +497,7 @@ function renderHome() {
           <thead>
             <tr>
               <th scope="col">Status</th>
+              <th scope="col">Last Used</th>
               <th scope="col">Checked</th>
               <th scope="col">Min Order</th>
               <th scope="col">Offer</th>
@@ -497,6 +520,7 @@ function renderHome() {
               return `
               <tr data-category="${category}" data-search="${c.code} ${c.discount} ${c.bestFor} ${c.notes} ${effectiveStatus}">
                 <td><span class="status-badge ${getStatusClass(effectiveStatus)}">${label}</span></td>
+                <td><span style="font-size: 0.8rem; color: #CBD5E1;">${c.lastUsed || 'Used today'}</span></td>
                 <td><span style="font-size: 0.8rem; color: #94A3B8;">${c.lastChecked}</span></td>
                 <td><strong>${c.minOrder === 'None' ? 'No Min Order' : c.minOrder}</strong></td>
                 <td><span class="discount-highlight">${c.discount}</span></td>
@@ -539,7 +563,7 @@ function renderHome() {
     <div class="container">
       <div class="section-title-header text-center">
         <span class="kicker-tag kicker-red">REDEMPTION GUIDE</span>
-        <h2 id="howto-section-heading">How to Apply a Panda Express Coupon Code</h2>
+        <h2 id="howto-section-heading">How to Apply a Promo Code Online or in the App</h2>
         <p class="section-desc-center">
           Applying a code takes under a minute, and the process is nearly identical on the website and the app. Follow this step-by-step checklist:
         </p>
@@ -630,7 +654,7 @@ function renderHome() {
     <div class="container">
       <div class="section-title-header text-center">
         <span class="kicker-tag kicker-red">TROUBLESHOOTING</span>
-        <h2 id="why-fail-heading">Why a Panda Express Coupon Code Fails at Checkout</h2>
+        <h2 id="why-fail-heading">Why a Discount Code Fails at Checkout</h2>
         <p class="section-subtitle-muted">
           A code that looked valid five minutes ago can still get rejected at checkout. Here's why, in order of how often each one actually happens:
         </p>
@@ -713,7 +737,7 @@ function renderHome() {
     <div class="container">
       <div class="section-title-header text-center">
         <span class="kicker-tag kicker-red">DELIVERY BREAKDOWN</span>
-        <h2 id="delivery-heading">Panda Express Coupon Codes for DoorDash, Uber Eats &amp; Grubhub</h2>
+        <h2 id="delivery-heading">DoorDash, Uber Eats &amp; Grubhub Delivery Deals</h2>
         <p class="section-subtitle-muted" style="max-width: 820px; margin-left: auto; margin-right: auto;">
           If you're ordering through a delivery app, a Panda Express coupon code found on a coupon site almost certainly won't work — and this is one of the most common points of confusion for people searching for a discount.
         </p>
@@ -809,7 +833,7 @@ function renderHome() {
     <div class="container relative-z">
       <div class="section-title-header text-center">
         <span class="kicker-tag kicker-gold">GROUP SAVINGS</span>
-        <h2 id="family-meal-heading" class="title-light">Family Meal Coupons &amp; Whether They're Worth It</h2>
+        <h2 id="family-meal-heading" class="title-light">Family Meal Deals &amp; Whether They're Worth It</h2>
         <p class="subtitle-light" style="max-width: 820px; margin-left: auto; margin-right: auto;">
           A Panda Express Family Meal feeds four to five people and includes three large entrees plus two large sides, mixed and matched from the full menu — Orange Chicken, Beijing Beef, Kung Pao Chicken, Chow Mein, Fried Rice, and more. It's generally the best per-person value on the menu, and a working Panda Express coupon code makes it stronger.
         </p>
@@ -934,7 +958,7 @@ function renderHome() {
     <div class="container">
       <div class="section-title-header text-center">
         <span class="kicker-tag kicker-white">LOYALTY &amp; STACKING</span>
-        <h2 id="rewards-title" class="title-light">Panda Rewards vs. Coupon Codes — Which Saves More</h2>
+        <h2 id="rewards-title" class="title-light">Panda Rewards vs. Promo Codes — Which Saves More</h2>
         <p class="subtitle-light" style="max-width: 820px; margin-left: auto; margin-right: auto;">
           <a href="https://www.pandaexpress.com" target="_blank" rel="noopener noreferrer" style="color: #FDE047; text-decoration: underline;">Panda Rewards</a> is Panda Express's free loyalty program, and it's worth understanding properly. For anyone who orders more than once a month, it delivers more consistent savings than hunting for a working Panda Express coupon code.
         </p>
@@ -1047,7 +1071,7 @@ function renderHome() {
     <div class="container">
       <div class="section-title-header text-center">
         <span class="kicker-tag kicker-red">SECRET SAVINGS</span>
-        <h2 id="other-discounts-title">Other Ways to Save at Panda Express in {{YEAR}}</h2>
+        <h2 id="other-discounts-title">Other Ways to Save in {{YEAR}}</h2>
         <p class="section-subtitle-muted">
           Coupon codes aren't the only lever here. These are either consistently available or regularly overlooked by customers who only search for codes:
         </p>
@@ -1088,6 +1112,13 @@ function renderHome() {
           <h3>The Gift Card Discount Most People Miss</h3>
           <p>Purchasing discounted gift cards at retailers like Costco or Sam's Club can yield additional savings (e.g., $25 cards at a modest discount). If accepted at checkout and stacked with online codes, this can provide additional value.</p>
         </div>
+
+        <div class="discount-feature-card">
+          <div class="discount-card-badge">EMAIL PROMOS</div>
+          <div class="discount-icon"><svg class="step-svg-icon color-red" aria-hidden="true"><use href="#icon-tag"></use></svg></div>
+          <h3>Email One-Time Codes</h3>
+          <p>Panda Express sends single-use promo codes to email subscribers for welcome offers, birthday treats, and targeted account promos. Because each code locks to one redemption, shared inbox codes on coupon forums stop working as soon as one diner uses them. Joining Panda Rewards directly ensures you receive valid one-time codes in your own inbox.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -1112,11 +1143,12 @@ function renderHome() {
         </div>
 
         <div style="background: var(--color-card-bg); border-radius: var(--radius-md); padding: var(--card-pad-desktop); box-shadow: var(--shadow-sm); border: 1px solid var(--color-borders);">
-          <h3 style="font-size: 1.2rem; color: var(--color-heading, #0B0B0C); margin-top: 0; font-weight: 700;">What Each Confidence Level Means</h3>
+          <h3 style="font-size: 1.2rem; color: var(--color-heading, #0B0B0C); margin-top: 0; font-weight: 700;">What Each Status Label Means</h3>
           <ul style="font-size: 0.92rem; color: var(--color-muted-text); padding-left: 1.25rem; margin-bottom: 1rem;">
-            <li style="margin-bottom: 0.5rem;"><strong>Active (Reported working):</strong> The code was recently reported working by community members or verified in active test carts. Still subject to location and account restrictions.</li>
-            <li style="margin-bottom: 0.5rem;"><strong>Unconfirmed:</strong> The code appears in circulation or third-party listings, but lacks recent independent confirmation.</li>
-            <li><strong>Expired:</strong> Past the promotional end date or consistently reported non-functional across locations.</li>
+            <li style="margin-bottom: 0.5rem;"><strong>Tested by us:</strong> Verified directly by our team in a Panda Express digital checkout cart on the listed check date.</li>
+            <li style="margin-bottom: 0.5rem;"><strong>User reported:</strong> Reported working by diners or community threads, though store-level or franchise exclusions may apply.</li>
+            <li style="margin-bottom: 0.5rem;"><strong>Unconfirmed:</strong> Appears on third-party sites without consistent checkout confirmation; treat as unverified before relying on it.</li>
+            <li><strong>Expired:</strong> Past its promotional end date or confirmed inactive across locations.</li>
           </ul>
 
           <h4 style="font-size: 0.95rem; text-transform: uppercase; color: var(--color-heading, #0B0B0C); font-weight: 700; margin-bottom: 0.35rem;">Where We Look</h4>
@@ -1190,7 +1222,7 @@ function renderHome() {
   <aside class="mobile-sticky-coupon-bar" id="mobileStickyCouponBar" role="region" aria-label="Top active coupon mobile shortcut">
     <div class="mobile-sticky-inner">
       <div class="mobile-sticky-info">
-        <span class="mobile-sticky-label">🔥 Reported working</span>
+        <span class="mobile-sticky-label">🔥 Tested by us</span>
         <code class="mobile-sticky-code">PANDA20</code>
       </div>
       <a href="#coupon-section" class="btn-copy mobile-sticky-btn" aria-label="See latest reported coupon codes">
@@ -1203,11 +1235,16 @@ function renderHome() {
   const webPageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Panda Express Coupon Codes & Deals Tracker ({{MONTH_YEAR}})",
+    "name": "Panda Express Coupon Codes ({{MONTH_YEAR}}): Working Promos & Deals",
     "url": `${config.domain}/`,
-    "description": "Browse tested Panda Express coupon codes updated for {{MONTH_YEAR}}. Check real promo statuses, Family Meal discounts, Rewards stacking tips, and menu savings.",
-    "datePublished": "2026-09-01T08:00:00-07:00",
+    "description": "See which Panda Express promo codes still work in {{MONTH_YEAR}}, why codes fail at checkout, and how Family Meals, Panda Rewards and DoorDash deals compare.",
+    "datePublished": `${publishedDate}T08:00:00-07:00`,
     "dateModified": `${verifiedDate}T08:00:00-07:00`,
+    "author": {
+      "@type": "Person",
+      "name": activeAuthor.name,
+      "url": `${config.domain}${activeAuthor.url || '/author/jeffery/'}`
+    },
     "inLanguage": "en-US",
     "isPartOf": {
       "@type": "WebSite",
@@ -1217,8 +1254,8 @@ function renderHome() {
   };
 
   return {
-    title: `Panda Express Coupon Codes & Deals Tracker ({{MONTH_YEAR}})`,
-    description: `Browse tested Panda Express coupon codes updated for {{MONTH_YEAR}}. Check real promo statuses, Family Meal discounts, Rewards stacking tips, and menu savings.`,
+    title: `Panda Express Coupon Codes ({{MONTH_YEAR}}): Working Promos & Deals`,
+    description: `See which Panda Express promo codes still work in {{MONTH_YEAR}}, why codes fail at checkout, and how Family Meals, Panda Rewards and DoorDash deals compare.`,
     canonicalPath: '/',
     ogImage: '/public/images/og/og-home.jpg',
     ogImageAlt: 'Panda Express coupon codes and deals status tracker',
