@@ -183,23 +183,23 @@
       "isDraft": false
     },
     {
-      "code": "THANKSMOM",
-      "offer": "$30 Family Meal or 30% Off",
-      "discount": "$30 Family Meal or 30% Off",
+      "code": "THANKFUL10",
+      "offer": "$10 Off Family Meal",
+      "discount": "$10 Off Family Meal",
       "min": "Family Meal",
       "minOrder": "Family Meal",
-      "best_for": "Mother's Day promo",
-      "bestFor": "Mother's Day promo",
+      "best_for": "Thanksgiving promo",
+      "bestFor": "Thanksgiving promo",
       "status": "Expired",
       "confidence": "Expired",
       "label": "Expired",
-      "checked": "2026-05-15",
-      "lastChecked": "2026-05-15",
-      "lastUsed": "Expired (2026-05-15)",
-      "description": "Limited-time Mother's Day promotional campaign offer; expired.",
-      "notes": "Limited-time Mother's Day promotional campaign offer; expired.",
+      "checked": "2026-12-01",
+      "lastChecked": "2026-12-01",
+      "lastUsed": "Expired (2026-11-30)",
+      "description": "Limited-time late-November seasonal Family Meal promotional offer; expired 2026-11-30.",
+      "notes": "Limited-time late-November seasonal Family Meal promotional offer; expired 2026-11-30.",
       "category": "family",
-      "expiry": "2026-05-15",
+      "expiry": "2026-11-30",
       "isDraft": false
     }
   ],
@@ -215,9 +215,9 @@
       "details": "Feeds 4–5 people, promotional flat-rate Family Meal deal"
     },
     {
-      "code": "THANKSMOM",
-      "offer": "30% off or $30 flat",
-      "details": "Limited-time promotional campaign offer; expired"
+      "code": "THANKFUL10",
+      "offer": "$10 off Family Meal",
+      "details": "Limited-time seasonal campaign offer; expired 2026-11-30"
     }
   ]
 }
