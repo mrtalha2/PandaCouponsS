@@ -38,6 +38,7 @@ function checkUrlsInObject(obj, file) {
             !val.startsWith('http://schema.org') &&
             !val.startsWith('https://twitter.com') &&
             !val.startsWith('https://facebook.com') &&
+            !val.startsWith('https://www.facebook.com') &&
             !val.startsWith('https://instagram.com') &&
             !val.startsWith('https://pinterest.com')) {
           if (!val.startsWith(config.domain)) {

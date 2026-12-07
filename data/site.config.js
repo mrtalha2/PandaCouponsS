@@ -82,7 +82,7 @@ module.exports = {
   // Social Links (Placeholders)
   socialLinks: [
     { platform: "X / Twitter", url: "https://twitter.com", icon: "twitter" },
-    { platform: "Facebook", url: "https://facebook.com", icon: "facebook" },
+    { platform: "Facebook", url: "https://www.facebook.com/share/1Ag6RcTyn6/?mibextid=wwXIfr", icon: "facebook" },
     { platform: "Instagram", url: "https://instagram.com", icon: "instagram" },
     { platform: "Pinterest", url: "https://pinterest.com", icon: "pinterest" }
   ],
